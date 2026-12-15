@@ -1,0 +1,23 @@
+https://meet.google.com/igv-cnzd-wqe
+
+
+import urllib.parse
+
+def lambda_handler(event, context):
+    for record in event.get("Records", []):
+        bucket_name = record["s3"]["bucket"]["name"]
+
+        file_name = urllib.parse.unquote_plus(
+            record["s3"]["object"]["key"]
+        )
+
+        file_size = record["s3"]["object"]["size"]
+
+        print("S3 bucket:", bucket_name)
+        print("Uploaded file:", file_name)
+        print("File size:", file_size, "bytes")
+
+    return {
+        "statusCode": 200,
+        "body": "S3 file processed successfully"
+    }
