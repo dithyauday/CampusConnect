@@ -1,0 +1,75 @@
+sudo systemctl status apache2
+
+sudo service apache2 status
+sudo service apache2 start
+
+$sudo ip addr add 172.16.10.1/24 dev enps0
+$sudo ip addr
+
+a) The keep-alive option was set (i.e. value was made ON)
+b) The MaximumKeepAliveRequests were set to 2
+$sudo nano /etc/apache2/apache2.conf
+
+cd /var/www/html
+gedit file_name.html
+
+
+ Prepare a web page as shown below. The html file needs to add 10 images. 
+<!DOCTYPE html>
+<html>
+<body>
+<h2>images gallery</h2>
+<img src="1.jpeg" alt="img1" style = "width:304px;height:228px;">
+<img src="2.jpeg" alt="img2" style = "width:304px;height:228px;">
+<img src="3.jpeg" alt="img3" style = "width:304px;height:228px;">
+<img src="4.jpeg" alt="img1" style = "width:304px;height:228px;">
+<img src="5.jpeg" alt="img2" style = "width:304px;height:228px;">
+<img src="6.jpeg" alt="img3" style = "width:304px;height:228px;">
+<img src="7.jpeg" alt="img1" style = "width:304px;height:228px;">
+<img src="8.jpeg" alt="img2" style = "width:304px;height:228px;">
+<img src="9.jpeg" alt="img3" style = "width:304px;height:228px;">
+<img src="10.jpeg" alt="img3" style = "width:304px;height:228px;">
+</body>
+</html>
+
+Open Firefox browser to configure for persistent option. Go to browser and type
+about:config and search for the term ‘persistent
+
+PART 1: NON-PERSISTENT CONNECTION
+Step 1: This is done by setting the value of max-persistent-connection-per-server to 0 in the 
+client computer.
+Step 2: Access web page on client-side browser (Firefox)
+The client could access the file as:
+172.16.10.1/file_name.html where--> 172.16.10.1 is Server’s IP
+Here the file name is a.html present in server. So, by tying 172.16.10.1/file_name.html in 
+client browser, we will be able to open the requested web page.
+Note 1: The wireshark should capture the packets between the client and the server while the 
+file is accessed.
+Note 2: The images in the HTML page should have all the permissions specified through the 
+server for the proper access.
+Step 3: Use wireshark. Open wireshark in the server computer while client is trying to access 
+the server’s local host webpage. Apply ‘http’ filter and note the time to capture all the 10 
+images.
+PART 2: PERSISTENT CONNECTIONS
+Step 1: For 2 persistent connections, set the value of max-persistent-connection-per-server to 
+2 in the client computer.
+Step 2: Repeat the steps 1-3 in the previous section.
+Step 3: For 4 persistent connections, Set the value of max-persistent-connection-per-server to 
+4 in the client computer.
+Step 4: Repeat the steps 1-3 in the previous section.
+Step 5: For 6 persistent connections, set the value of max-persistent-connection-per-server to 
+6 in the server computer.
+Step 6: Repeat the steps 1-3 in the previous section.
+Here it is 4.241013689 - 3.915242469 = 0.325771229
+Step 7: For 10 persistent connections, set the value of max-persistent-connection-per-server 
+to 10 in the client computer.
+Step 8: Repeat the steps 1-3 in the previous section.
+Here it is 4.241013689 - 3.915242469 = 0.325771229
+Step 7: For 10 persistent connections, set the value of max-persistent-connection-per-server 
+to 10 in the client computer.
+Step 8: Repeat the steps 1-3 in the previous section.
+Here it is 1.882459413-1.556964626=0.325494787
+OBSERVATIONS REQUIRED:
+Calculate the time taken to load objects from the server for non-persistent and persistent 
+connections (2, 4, 6, 8 & 10). Find out the optimal number of HTTP persistent connections 
+based on your observations

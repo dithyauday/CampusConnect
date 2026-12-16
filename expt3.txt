@@ -1,0 +1,335 @@
+# EXPERIMENT: UNDERSTANDING WORKING OF COOKIES AND AUTHENTICATION
+
+## 1. Install Apache Server and PHP
+
+Open Ubuntu terminal and execute:
+
+```bash
+sudo apt update
+sudo apt install apache2 php libapache2-mod-php apache2-utils -y
+```
+
+Start and restart Apache:
+
+```bash
+sudo systemctl start apache2
+sudo systemctl restart apache2
+sudo systemctl status apache2
+```
+
+Open Firefox and enter:
+
+```text
+http://localhost
+```
+
+The Apache2 Ubuntu Default Page should appear.
+
+## 2. Configure Basic Authentication
+
+Navigate to the web directory:
+
+```bash
+cd /var/www/html
+```
+
+Create a username and password:
+
+```bash
+sudo htpasswd -c /etc/apache2/.htpasswd seed
+```
+
+Enter the password:
+
+```text
+root123
+```
+
+Enable directory overrides:
+
+```bash
+sudo nano /etc/apache2/apache2.conf
+```
+
+Find the directory section for `/var/www/` and change:
+
+```apache
+AllowOverride None
+```
+
+to:
+
+```apache
+AllowOverride All
+```
+
+Save using Ctrl + O, Enter and Ctrl + X.
+
+Restart Apache:
+
+```bash
+sudo systemctl restart apache2
+```
+
+Create the authentication configuration file:
+
+```bash
+sudo nano /var/www/html/.htaccess
+```
+
+Enter:
+
+```apache
+AuthType Basic
+AuthName "Authentication Required"
+AuthUserFile /etc/apache2/.htpasswd
+Require valid-user
+```
+
+Save and exit.
+
+## 3. Test Authentication
+
+Open Firefox and enter:
+
+```text
+http://localhost
+```
+
+Enter the credentials:
+
+Username: seed
+
+Password: root123
+
+The Apache page should open after successful authentication.
+
+## 4. Capture Authentication Packets Using Wireshark
+
+1. Open Wireshark.
+2. Select the active interface or `any`.
+3. Start packet capture.
+4. Apply the display filter:
+
+```text
+http
+```
+
+5. Refresh the webpage.
+6. Locate the HTTP GET request.
+7. Expand Hypertext Transfer Protocol.
+8. Expand Authorization.
+
+The credentials can be observed in Base64 encoded format.
+
+To decode the credentials, execute:
+
+```bash
+echo 'c2VlZDpyb290MTIz' | base64 -d
+```
+
+Output:
+
+```text
+seed:root123
+```
+
+## 5. Create the PHP File for Cookie Setting
+
+Navigate to the web directory:
+
+```bash
+cd /var/www/html
+```
+
+Create the PHP file:
+
+```bash
+sudo nano one.php
+```
+
+Enter the following code:
+
+```php
+<?php
+setcookie("namecookie", "network", time() + 123);
+setcookie("nickname", "work");
+?>
+
+<html>
+<body>
+<img src="images/1.jpg" width="300" height="300" title="password">
+</body>
+</html>
+```
+
+Save using Ctrl + O, Enter and Ctrl + X.
+
+## 6. Create the Images Directory
+
+Execute:
+
+```bash
+cd /var/www/html
+sudo mkdir -p images
+```
+
+Copy the image into the directory:
+
+```bash
+sudo cp ~/Downloads/1.jpg /var/www/html/images/
+```
+
+Set permissions:
+
+```bash
+sudo chmod 755 /var/www/html
+sudo chmod 755 /var/www/html/images
+sudo chmod 644 /var/www/html/images/1.jpg
+```
+
+Restart Apache:
+
+```bash
+sudo systemctl restart apache2
+```
+
+## 7. Access the PHP Webpage
+
+Open Firefox and enter:
+
+```text
+http://localhost/one.php
+```
+
+Enter the authentication credentials if prompted.
+
+The image should be displayed on the webpage.
+
+## 8. Capture Cookies Using Wireshark
+
+1. Open Wireshark.
+2. Start packet capture.
+3. Apply the display filter:
+
+```text
+http.cookie
+```
+
+4. Refresh the webpage.
+5. Locate the GET request for `/images/1.jpg`.
+6. Select the packet.
+7. Expand Hypertext Transfer Protocol.
+8. Observe the Cookie field.
+
+Expected output:
+
+```text
+Cookie: namecookie=network; nickname=work
+```
+
+## 9. Clear Existing Cookies in Firefox
+
+1. Open Firefox Settings.
+2. Search for cookies.
+3. Go to Privacy and Security.
+4. Select Manage Cookies and Site Data.
+5. Search for localhost.
+6. Select the localhost entry.
+7. Click Remove Selected.
+8. Click Save Changes.
+
+Refresh the webpage and capture the packets again.
+
+## 10. Follow HTTP Stream
+
+1. In Wireshark, select the GET request for `/one.php`.
+2. Right-click the packet.
+3. Select Follow.
+4. Click TCP Stream.
+
+Observe the client request:
+
+```http
+GET /one.php HTTP/1.1
+Host: localhost
+Cookie: nickname=work
+```
+
+Observe the server response:
+
+```http
+HTTP/1.1 200 OK
+Set-Cookie: namecookie=network
+Set-Cookie: nickname=work
+```
+
+This shows how the server sets cookies and how the browser sends stored cookies back to the server.
+
+## RESULT
+
+The working of HTTP Cookies and Basic Authentication was successfully studied using Apache Server, PHP, Firefox and Wireshark. Authentication credentials were captured and decoded, and cookie information was observed through HTTP packets.
+
+
+Procedure
+1. Configure PC0:
+•	Open PC0 → Desktop → IP Configuration.
+•	Under IPv6 Configuration, select Static.
+•	IPv6 Address: 2000::2
+•	Prefix Length: 64
+•	Default Gateway: 2000::1
+2. Configure PC1:
+•	Open PC1 → Desktop → IP Configuration.
+•	Under IPv6 Configuration, select Static.
+•	IPv6 Address: 2002::2
+•	Prefix Length: 64
+•	Default Gateway: 2002::1
+3. Establish the connections:
+•	Connect PC0 to Switch0.
+•	Connect Switch0 to Router0.
+•	Connect PC1 to Switch1.
+•	Connect Switch1 to Router1.
+•	Connect Router0 to Router1.
+4. Configure Router0:
+Open Router0 → CLI and enter the following commands:
+en
+config t
+ipv6 unicast-routing
+int fa0/0
+ipv6 address 2000::1/64
+no shut
+Enter exit to return to global configuration mode.
+5. Check the connections:
+•	Router0–Switch0 should turn green.
+•	Router0–Router1 may still be red until Router1’s interface is configured.
+•	PC-to-switch connections should also turn green.
+6. Configure Router1:
+Open Router1 → CLI and enter:
+en
+config t
+ipv6 unicast-routing
+int fa0/1
+ipv6 address 2002::1/64
+no shut
+Enter exit.
+7. Configure the router-to-router connection:
+On Router0:
+int fa0/1
+ipv6 address 3000::1/64
+no shut
+On Router1:
+int fa0/0
+ipv6 address 3000::2/64
+no shut
+8. Verify the connections:
+Wait until all the links turn green. This indicates that the router interfaces and physical connections are active.
+9. Configure static IPv6 routes:
+On Router0:
+ipv6 route 2002::/64 3000::2
+On Router1:
+ipv6 route 2000::/64 3000::1
+10. Test connectivity:
+•	Open PC0 → Desktop → Command Prompt.
+•	Enter the following command:
+ping 2002::2
+•	Check whether successful replies are received.
